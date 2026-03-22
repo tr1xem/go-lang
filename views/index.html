@@ -1,0 +1,136 @@
+{{ block "index" .}}
+<html class="dark">
+<head>
+    <title>Messageboard</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.8/dist/htmx.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 dark:bg-gray-900 min-h-screen transition-colors">
+
+    <div class="max-w-6xl mx-auto p-4 sm:p-6">
+
+        <!-- Header -->
+        <div class="mb-6">
+            <h1 class="text-2xl sm:text-3xl font-bold text-gray-800 dark:text-gray-100">
+                Messageboard
+            </h1>
+            <p class="text-gray-500 dark:text-gray-400 text-sm sm:text-base">
+                Leave your message below
+            </p>
+        </div>
+
+        <!-- Layout -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+            <!-- Form -->
+            <div class="md:col-span-1">
+                <div class="bg-white dark:bg-gray-800 p-5 sm:p-6 rounded-2xl shadow-lg md:sticky md:top-6">
+                    {{ template "form" . }}
+                </div>
+            </div>
+
+            <!-- Messages -->
+            <div class="md:col-span-2">
+                <div
+                    id="feedback"
+                    class="bg-white dark:bg-gray-800 p-5 sm:p-6 rounded-2xl shadow-lg space-y-4
+                           md:max-h-[70vh] md:overflow-y-auto"
+                    hx-on="htmx:afterSwap: this.scrollTop = this.scrollHeight"
+                >
+                    {{ template "display" . }}
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>
+{{ end }}
+{{ block "form" . }}
+<form
+    hx-post="/feedback"
+    hx-target="#feedback"
+    hx-on="htmx:afterRequest: this.reset()"
+    class="space-y-4"
+>
+    <div>
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            Name
+        </label>
+        <input
+            name="name"
+            class="w-full mt-1 px-3 py-2 border border-gray-300 dark:border-gray-600
+            bg-white dark:bg-gray-700
+            text-gray-900 dark:text-gray-100
+            rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+    </div>
+
+    <div>
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            Email
+        </label>
+        <input
+            type="email"
+            name="email"
+            class="w-full mt-1 px-3 py-2 border border-gray-300 dark:border-gray-600
+            bg-white dark:bg-gray-700
+            text-gray-900 dark:text-gray-100
+            rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+    </div>
+
+    <div>
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            Message
+        </label>
+        <textarea
+            name="message"
+            class="w-full mt-1 px-3 py-2 border border-gray-300 dark:border-gray-600
+            bg-white dark:bg-gray-700
+            text-gray-900 dark:text-gray-100
+            rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+        ></textarea>
+    </div>
+
+    <button
+        type="submit"
+        class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg transition"
+    >
+        Submit
+    </button>
+</form>
+{{ end }}
+
+
+{{ block "display" . }}
+{{ if not .Feedbacks }}
+<p class="text-gray-400 dark:text-gray-500 text-center">
+    No messages yet
+</p>
+{{ end }}
+
+{{ range .Feedbacks }}
+<div class="bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600
+    rounded-xl p-4 shadow-sm hover:shadow-md transition">
+
+    <div class="flex justify-between items-center mb-2">
+        <span class="font-semibold text-gray-800 dark:text-gray-100">
+            {{ .Name }}
+        </span>
+        <span class="text-sm text-gray-400">
+            {{ .Email }}
+        </span>
+    </div>
+
+    <p class="text-gray-700 dark:text-gray-200">
+        {{ .Message }}
+    </p>
+
+</div>
+{{ end }}
+{{ end }}
